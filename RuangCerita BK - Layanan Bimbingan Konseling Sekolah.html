@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RuangCerita BK — Ruang Aman & Bimbingan Konseling Sekolah</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Nunito untuk kesan hangat & modern -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        display: ['"Nunito"', 'sans-serif'],
+                    },
+                    colors: {
+                        sage: {
+                            50: '#f4f7f5',
+                            100: '#e3ece6',
+                            200: '#c7d9ce',
+                            300: '#a0beac',
+                            400: '#769f87',
+                            500: '#568269',
+                            600: '#426752',
+                            700: '#365343',
+                            800: '#2d4337',
+                            900: '#26382e',
+                        },
+                        cream: {
+                            50: '#fdfcfa',
+                            100: '#faf6f0',
+                            200: '#f3eadc',
+                            300: '#e8d7be',
+                        },
+                        lavender: {
+                            50: '#f7f5fb',
+                            100: '#ede9f6',
+                            200: '#dcd3ed',
+                            500: '#8b6ec7',
+                            600: '#7354b2',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #faf6f0;
+            color: #2d4337;
+            overflow-x: hidden;
+        }
+        /* Custom Scrollbar yang lembut */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f4f7f5;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c7d9ce;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #769f87;
+        }
+        /* Animasi Lingkaran Pernapasan 4-7-8 */
+        .breathing-circle {
+            transition: transform 4s ease-in-out, background-color 1.5s ease;
+        }
+        .breathe-in {
+            transform: scale(1.45);
+            background-color: #a0beac;
+        }
+        .breathe-hold {
+            transform: scale(1.45);
+            background-color: #8b6ec7;
+            transition: transform 7s linear, background-color 1s ease;
+        }
+        .breathe-out {
+            transform: scale(1);
+            background-color: #769f87;
+            transition: transform 8s ease-in-out, background-color 1.5s ease;
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: floatSlow 4s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sage-200 selection:text-sage-900">
+
+    <!-- Top Navigation & Role Switcher Bar -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-sage-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center justify-between py-3 gap-3">
+                <!-- Brand Logo -->
+                <div class="flex items-center gap-2.5 cursor-pointer" onclick="navigateTo('beranda')">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-sage-500 to-teal-600 flex items-center justify-center text-white shadow-md shadow-sage-500/20">
+                        <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-display font-extrabold text-lg sm:text-xl text-sage-900 leading-tight tracking-tight">
+                            RuangCerita <span class="text-sage-600">BK</span>
+                        </h1>
+                        <p class="text-[11px] text-sage-600 font-medium hidden sm:block">Teman Cerita & Ruang Aman Siswa</p>
+                    </div>
+                </div>
+
+                <!-- Role Switcher Pill (Simulasi Siswa vs Guru BK) -->
+                <div class="flex items-center bg-sage-100/90 p-1 rounded-2xl border border-sage-200 shadow-inner">
+                    <button id="btn-role-student" onclick="switchRole('student')" 
+                        class="flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 bg-white text-sage-800 shadow-sm">
+                        <i data-lucide="smile" class="w-4 h-4 text-sage-600"></i>
+                        <span>Mode Siswa</span>
+                    </button>
+                    <button id="btn-role-counselor" onclick="switchRole('counselor')" 
+                        class="flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 text-sage-600 hover:text-sage-800 relative">
+                        <i data-lucide="shield-check" class="w-4 h-4 text-lavender-600"></i>
+                        <span>Mode Guru BK</span>
+                        <span id="unread-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] font-bold bg-rose-500 text-white rounded-full">0</span>
+                    </button>
+                </div>
+
+                <!-- Quick SOS / Lapor Aman Button -->
+                <button onclick="openSosModal()" 
+                    class="flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-bold transition-all active:scale-95 shadow-sm">
+                    <span class="relative flex h-2.5 w-2.5">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500"></span>
+                    </span>
+                    <span class="hidden md:inline">Lapor Aman / SOS</span>
+                    <span class="md:hidden">SOS</span>
+                </button>
+            </div>
+
+            <!-- Sub-Navigation Tabs -->
+            <nav id="main-nav" class="flex items-center gap-1 sm:gap-2 overflow-x-auto py-2 border-t border-sage-100 no-scrollbar">
+                <!-- Diisi dinamis sesuai Role -->
+            </nav>
+        </div>
+    </header>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Main Content Container -->
+    <main id="app-content" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <!-- Konten dirender oleh JavaScript -->
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-sage-200/70 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-sage-600">
+            <div class="flex items-center gap-2">
+                <i data-lucide="lock" class="w-4 h-4 text-sage-500"></i>
+                <span><strong>Kerahasiaan Terjamin:</strong> Seluruh percakapan dilindungi kode etik Bimbingan & Konseling sekolah.</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <button onclick="resetDemoData()" class="text-sage-500 hover:text-sage-800 underline transition">Reset Data Simulasi</button>
+                <span>© 2025 RuangCerita BK</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal: Lapor Aman / SOS Darurat -->
+    <div id="sos-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-sage-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-rose-100 transform transition-all max-h-[90vh] overflow-y-auto">
+            <div class="flex items-start justify-between gap-4 mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="life-buoy" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-extrabold text-xl text-gray-900">Lapor Aman & Bantuan Darurat</h3>
+                        <p class="text-xs text-rose-600 font-semibold">Prioritas Utama • Identitas Dilindungi Penuh</p>
+                    </div>
+                </div>
+                <button onclick="closeSosModal()" class="p-2 rounded-xl text-gray-400 hover:bg-gray-100 hover:text-gray-700">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="bg-rose-50/70 border border-rose-200 rounded-2xl p-4 mb-5 text-sm text-rose-900 leading-relaxed">
+                Kamu tidak sendirian. Jika kamu atau temanmu mengalami <strong>perundungan (bullying), kekerasan, ancaman, atau krisis emosional berat</strong>, segera kirim laporan prioritas ini. Guru BK akan langsung mendapat notifikasi darurat.
+            </div>
+
+            <form onsubmit="submitSosReport(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Jenis Situasi Mendesak</label>
+                    <select id="sos-type" required class="w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm focus:bg-white focus:border-rose-400 focus:outline-none">
+                        <option value="Perundungan / Bullying Fisik atau Verbal">Perundungan / Bullying Fisik atau Verbal</option>
+                        <option value="Cyberbullying / Ancaman di Media Sosial">Cyberbullying / Ancaman di Media Sosial</option>
+                        <option value="Krisis Emosional / Butuh Bicara Segera">Krisis Emosional / Butuh Bicara Segera</option>
+                        <option value="Melaporkan Teman yang Butuh Pertolongan">Melaporkan Teman yang Butuh Pertolongan</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Ceritakan Singkat Kejadiannya</label>
+                    <textarea id="sos-desc" rows="3" required placeholder="Tulis apa yang terjadi, kapan, atau di mana... Kamu aman bercerita di sini." 
+                        class="w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm focus:bg-white focus:border-rose-400 focus:outline-none"></textarea>
+                </div>
+
+                <div class="flex items-center justify-between bg-sage-50 p-3.5 rounded-2xl border border-sage-200">
+                    <div>
+                        <p class="text-sm font-bold text-sage-900">Kirim Secara Rahasia / Anonim</p>
+                        <p class="text-xs text-sage-600">Nama & kelasmu disembunyikan</p>
+                    </div>
+                    <input type="checkbox" id="sos-anon" checked class="w-5 h-5 accent-rose-600 rounded cursor-pointer">
+                </div>
+
+                <div class="pt-2 border-t border-gray-100">
+                    <p class="text-xs font-bold text-gray-500 mb-2">Kontak Darurat Cepat (Klik untuk Salin):</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                        <button type="button" onclick="copyText('0812-3456-7890')" class="flex items-center justify-between p-2.5 rounded-xl bg-gray-50 hover:bg-sage-50 border border-gray-200 text-left">
+                            <span><strong>Hotline BK Sekolah</strong><br><span class="text-gray-500">0812-3456-7890</span></span>
+                            <i data-lucide="copy" class="w-4 h-4 text-sage-600"></i>
+                        </button>
+                        <button type="button" onclick="copyText('129')" class="flex items-center justify-between p-2.5 rounded-xl bg-gray-50 hover:bg-sage-50 border border-gray-200 text-left">
+                            <span><strong>Layanan SAPA KemenPPPA</strong><br><span class="text-gray-500">Telepon 129 (24 Jam)</span></span>
+                            <i data-lucide="copy" class="w-4 h-4 text-sage-600"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="closeSosModal()" class="flex-1 py-3 rounded-2xl border border-gray-200 text-gray-600 font-semibold text-sm hover:bg-gray-50">Batal</button>
+                    <button type="submit" class="flex-1 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-lg shadow-rose-600/25 transition">
+                        Kirim Laporan Prioritas
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Baca Artikel Edukasi -->
+    <div id="article-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-sage-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-sage-100 max-h-[88vh] overflow-y-auto">
+            <div id="article-modal-content"></div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. STATE & DATA AWAL (REALISTIS & EMPATIK)
+        // ==========================================
+        const STORAGE_KEY = 'ruangcerita_bk_data_v1';
+
+        const ANONYMOUS_AVATARS = [
+            { name: 'Kucing Awan', emoji: '🐱', color: 'bg-amber-100 text-amber-700' },
+            { name: 'Beruang Madu', emoji: '🐻', color: 'bg-orange-100 text-orange-700' },
+            { name: 'Kelinci Bintang', emoji: '🐰', color: 'bg-purple-100 text-purple-700' },
+            { name: 'Rubah Senja', emoji: '🦊', color: 'bg-rose-100 text-rose-700' },
+            { name: 'Panda Bambu', emoji: '🐼', color: 'bg-emerald-100 text-emerald-700' },
+            { name: 'Paus Biru', emoji: '🐳', color: 'bg-sky-100 text-sky-700' }
+        ];
+
+        const COUNSELOR_TEMPLATES = [
+            "Terima kasih sudah berani bercerita dan mempercayai RuangCerita BK ya. Perasaanmu sangat valid dan wajar kok.",
+            "Ibu/Bapak paham situasi ini pasti terasa berat buatmu. Yuk kita ngobrol santai di Ruang BK besok jam istirahat pertama, gimana?",
+            "Kamu hebat sudah bertahan sejauh ini. Tarik napas pelan-pelan ya, kita cari jalan keluarnya bareng-bareng.",
+            "Untuk masalah pemilihan jurusan ini, yuk kita cek hasil minat bakatmu supaya kamu makin yakin melangkah!"
+        ];
+
+        const MOOD_QUOTES = {
+            'Senang': {
+                emoji: '😊',
+                title: 'Wah, ikut senang dengarnya!',
+                quote: 'Energi positifmu hari ini berharga banget. Simpan momen bahagia ini dan bagikan senyuman ke teman di sekitarmu ya!',
+                color: 'bg-emerald-50 border-emerald-200 text-emerald-900'
+            },
+            'Biasa Saja': {
+                emoji: '😌',
+                title: 'Hari yang tenang juga sebuah anugerah',
+                quote: 'Tidak harus selalu luar biasa setiap hari. Menjalani hari dengan tenang dan stabil adalah langkah yang sudah cukup baik.',
+                color: 'bg-sky-50 border-sky-200 text-sky-900'
+            },
+            'Cemas': {
+                emoji: '😟',
+                title: 'Tarik napas dalam-dalam ya...',
+                quote: 'Kekhawatiranmu tidak mendefinisikan masa depanmu. Fokus saja pada satu langkah kecil yang bisa kamu lakukan hari ini.',
+                color: 'bg-amber-50 border-amber-200 text-amber-900'
+            },
+            'Sedih': {
+                emoji: '😢',
+                title: 'Peluk jauh untukmu hari ini',
+                quote: 'Menangis atau merasa sedih bukan tanda kamu lemah. Kalau butuh teman cerita, Guru BK selalu siap mendengarkan tanpa menghakimi.',
+                color: 'bg-indigo-50 border-indigo-200 text-indigo-900'
+            },
+            'Tertekan': {
+                emoji: '😫',
+                title: 'Istirahat sebentar yuk, jangan dipaksa',
+                quote: 'Bebanmu terasa berat karena kamu memikulnya sendirian. Yuk bagi ceritanya di sini, kamu nggak harus menyelesaikan semuanya hari ini.',
+                color: 'bg-rose-50 border-rose-200 text-rose-900'
+            }
+        };
+
+        const ARTICLES_DATA = [
+            {
+                id: 'art-1',
+                category: 'Kesehatan Mental',
+                readTime: '3 Menit Baca',
+                title: 'Berhenti Overthinking Sebelum Tidur: Trik Sederhana untuk Pikiran yang Ramai',
+                summary: 'Sering kepikiran nilai ujian atau omongan teman pas lampu kamar udah dimatiin? Coba teknik "Brain Dump" ini.',
+                icon: 'moon',
+                badgeColor: 'bg-lavender-100 text-lavender-600',
+                content: `
+                    <p class="mb-4">Pernah nggak sih, badan udah capek banget pengen tidur, tapi otak malah muter ulang kejadian memalukan 3 tahun lalu atau mikirin tugas minggu depan?</p>
+                    <h4 class="font-bold text-sage-900 text-base mb-2">1. Lakukan "Brain Dump" di Kertas</h4>
+                    <p class="mb-4">Ambil kertas dan pulpen sebelum tidur. Tulis semua hal yang bikin kamu cemas tanpa perlu rapi. Dengan memindahkannya ke kertas, otakmu mendapat sinyal bahwa masalah itu sudah "dicatat" dan aman untuk ditinggal tidur.</p>
+                    <h4 class="font-bold text-sage-900 text-base mb-2">2. Aturan 5-4-3-2-1 Grounding</h4>
+                    <p class="mb-4">Sebutkan dalam hati: 5 benda yang bisa kamu lihat di kamar, 4 hal yang bisa kamu sentuh (seperti selimut), 3 suara yang terdengar, 2 aroma, dan 1 hal yang kamu syukuri hari ini.</p>
+                    <div class="bg-sage-50 p-4 rounded-2xl border border-sage-200 text-sm text-sage-800">
+                        <strong>Ingat ya:</strong> Pikiranmu hanyalah pikiran, bukan fakta yang pasti terjadi. Kamu aman di kamarmu sekarang.
+                    </div>
+                `
+            },
+            {
+                id: 'art-2',
+                category: 'Akademik & Belajar',
+                readTime: '4 Menit Baca',
+                title: 'Belajar Anti Burnout dengan Teknik Pomodoro Modifikasi Pelajar',
+                summary: 'Susah fokus karena HP terus berbunyi? Atur ritme belajarmu tanpa bikin kepala berasap.',
+                icon: 'book-open',
+                badgeColor: 'bg-emerald-100 text-emerald-700',
+                content: `
+                    <p class="mb-4">Belajar 3 jam nonstop sering kali bukan bikin makin pintar, malah bikin otak jenuh dan materi nggak masuk sama sekali.</p>
+                    <h4 class="font-bold text-sage-900 text-base mb-2">Cara Kerja Pomodoro Santai:</h4>
+                    <ul class="list-disc pl-5 space-y-2 mb-4">
+                        <li><strong>25 Menit Fokus Penuh:</strong> Aktifkan mode "Jangan Ganggu" di HP. Pilih 1 bab atau 5 soal saja sebagai target kecil.</li>
+                        <li><strong>5 Menit Istirahat Otak:</strong> Jangan langsung buka TikTok/Reels! Minum air putih, regangkan badan, atau lihat pemandangan luar jendela.</li>
+                        <li><strong>Ulangi 3-4 Siklus:</strong> Setelah itu, beri dirimu hadiah istirahat panjang 20 menit.</li>
+                    </ul>
+                    <p>Mulai dari yang paling mudah dulu untuk membangun momentum!</p>
+                `
+            },
+            {
+                id: 'art-3',
+                category: 'Pertemanan & Sosial',
+                readTime: '3 Menit Baca',
+                title: 'Berani Bilang "Nggak" Tanpa Takut Dijauhi Circle Pertemanan',
+                summary: 'Menghadapi peer pressure (tekanan teman sebaya) dengan cara yang asertif tapi tetap asyik.',
+                icon: 'users',
+                badgeColor: 'bg-amber-100 text-amber-700',
+                content: `
+                    <p class="mb-4">Kadang kita ikut-ikutan melakukan hal yang sebenarnya nggak kita suka cuma karena takut dibilang "nggak asyik" atau takut ditinggal teman.</p>
+                    <h4 class="font-bold text-sage-900 text-base mb-2">Kalimat Penolakan yang Halus tapi Tegas:</h4>
+                    <ul class="list-disc pl-5 space-y-2 mb-4">
+                        <li><em>"Wah seru sih kedengarannya, tapi kali ini aku skip dulu ya, lagi mau fokus beresin urusan rumah."</em></li>
+                        <li><em>"Makasih udah diajak, tapi aku kurang nyaman kalau soal itu. Kalian duluan aja ya!"</em></li>
+                    </ul>
+                    <p>Teman sejati akan menghargai batasanmu. Kalau mereka memaksa sampai merugikan dirimu, itu tanda kamu perlu mengevaluasi lingkungan tersebut.</p>
+                `
+            },
+            {
+                id: 'art-4',
+                category: 'Karir & Masa Depan',
+                readTime: '5 Menit Baca',
+                title: 'Bingung Pilih Jurusan Kuliah atau Kerja? Mulai dari Peta Minat Ini',
+                summary: 'Nggak perlu panik kalau teman-temanmu sudah punya rencana sementara kamu masih mencari arah.',
+                icon: 'compass',
+                badgeColor: 'bg-sky-100 text-sky-700',
+                content: `
+                    <p class="mb-4">Setiap orang punya garis waktunya masing-masing. Memilih masa depan bukan lomba lari cepat, tapi perjalanan mengenal diri sendiri.</p>
+                    <h4 class="font-bold text-sage-900 text-base mb-2">Tanyakan 3 Hal Ini pada Dirimu:</h4>
+                    <ol class="list-decimal pl-5 space-y-2 mb-4">
+                        <li>Aktivitas apa yang bikin aku lupa waktu saat mengerjakannya?</li>
+                        <li>Masalah apa di sekitar masyarakat yang pengen banget aku bantu selesaikan?</li>
+                        <li>Mata pelajaran atau keterampilan praktis apa yang paling gampang aku pahami?</li>
+                    </ol>
+                    <p>Kamu juga bisa booking jadwal konseling karir bersama Bu Rina atau Pak Dimas untuk tes minat bakat gratis di sekolah!</p>
+                `
+            }
+        ];
+
+        const initialData = {
+            currentStudent: {
+                name: 'Alya Putri',
+                className: 'XI IPA 2'
+            },
+            todayMood: 'Cemas',
+            threads: [
+                {
+                    id: 'msg-101',
+                    studentName: 'Kucing Awan',
+                    realName: 'Alya Putri',
+                    studentClass: 'XI IPA 2',
+                    isAnonymous: true,
+                    avatar: ANONYMOUS_AVATARS[0],
+                    category: 'Akademik & Belajar',
+                    urgency: 'Sedang',
+                    subject: 'Takut mengecewakan orang tua soal nilai & jurusan',
+                    status: 'Dibalas Guru BK',
+                    createdAt: 'Kemarin, 15:20',
+                    messages: [
+                        {
+                            sender: 'student',
+                            senderLabel: 'Kucing Awan (Anonim)',
+                            text: 'Halo Bu/Pak BK. Akhir-akhir ini aku susah tidur karena kepikiran nilai tryout yang turun. Orang tua berharap aku masuk kedokteran, tapi jujur aku lebih suka desain komunikasi visual. Aku takut banget ngomongnya...',
+                            time: 'Kemarin, 15:20'
+                        },
+                        {
+                            sender: 'counselor',
+                            senderLabel: 'Bu Rina, S.Pd. (Guru BK)',
+                            text: 'Halo Kucing Awan 🌿 Terima kasih banyak sudah berani cerita di sini ya. Wajar banget kamu merasa tertekan saat harapan orang tua berbeda dengan minatmu sendiri. Kamu nggak sendirian kok menghadapi ini. Gimana kalau kita diskusi santai berdua dulu untuk memetakan kelebihanmu, lalu nanti Ibu bantu siapkan cara ngobrol yang enak ke orang tuamu?',
+                            time: 'Kemarin, 16:05'
+                        }
+                    ]
+                },
+                {
+                    id: 'msg-102',
+                    studentName: 'Raka Pratama',
+                    realName: 'Raka Pratama',
+                    studentClass: 'X Merdeka 4',
+                    isAnonymous: false,
+                    avatar: { name: 'Raka Pratama', emoji: '👦', color: 'bg-sage-200 text-sage-800' },
+                    category: 'Pertemanan & Sosial',
+                    urgency: 'Tinggi',
+                    subject: 'Merasa dikucilkan di grup kelas sejak tugas kelompok',
+                    status: 'Menunggu Balasan',
+                    createdAt: 'Hari ini, 09:15',
+                    messages: [
+                        {
+                            sender: 'student',
+                            senderLabel: 'Raka Pratama (X Merdeka 4)',
+                            text: 'Permisi Pak/Bu, sejak minggu lalu aku kayak dijauhi sama beberapa anak di kelas gara-gara salah paham pas pembagian tugas kelompok. Jadi males masuk sekolah rasanya.',
+                            time: 'Hari ini, 09:15'
+                        }
+                    ]
+                },
+                {
+                    id: 'msg-103',
+                    studentName: 'Rubah Senja',
+                    realName: 'Siswa Kelas XII',
+                    studentClass: 'XII IPS 1',
+                    isAnonymous: true,
+                    avatar: ANONYMOUS_AVATARS[3],
+                    category: 'Bullying / Perundungan',
+                    urgency: 'Mendesak',
+                    subject: 'Ada akun anonim yang sering ngejek teman sekelas',
+                    status: 'Menunggu Balasan',
+                    createdAt: 'Hari ini, 11:40',
+                    messages: [
+                        {
+                            sender: 'student',
+                            senderLabel: 'Rubah Senja (Anonim)',
+                            text: 'Bu/Pak, ada akun IG menfess sekolah yang postingannya mulai mengarah ke body shaming salah satu teman kelasku. Kasihan dia tadi kelihatan nangis di pojok kelas.',
+                            time: 'Hari ini, 11:40'
+                        }
+                    ]
+                }
+            ],
+            bookings: [
+                {
+                    id: 'bk-201',
+                    studentName: 'Alya Putri',
+                    studentClass: 'XI IPA 2',
+                    counselor: 'Bu Rina, S.Pd.',
+                    method: 'Tatap Muka di Ruang BK',
+                    date: '2025-05-16',
+                    time: '10:00 WIB (Istirahat 1)',
+                    topic: 'Konsultasi minat bakat & komunikasi dengan orang tua',
+                    status: 'Disetujui',
+                    counselorNote: 'Ditunggu di Ruang Konseling Individu ya Alya, pintu selalu terbuka :)'
+                },
+                {
+                    id: 'bk-202',
+                    studentName: 'Dimas Arya',
+                    studentClass: 'XII IPA 1',
+                    counselor: 'Pak Dimas, M.Psi.',
+                    method: 'Video Call (Google Meet)',
+                    date: '2025-05-17',
+                    time: '14:30 WIB (Pulang Sekolah)',
+                    topic: 'Persiapan mental menjelang ujian & manajemen stres',
+                    status: 'Menunggu Konfirmasi',
+                    counselorNote: ''
+                }
+            ]
+        };
+
+        // Load atau inisialisasi State dari localStorage
+        let appState = loadState();
+        let currentRole = 'student'; // 'student' | 'counselor'
+        let currentTab = 'beranda';
+        let selectedThreadId = appState.threads[0]?.id || null;
+        let counselorFilter = 'all'; // 'all' | 'Menunggu Balasan' | 'Dibalas Guru BK'
+        let counselorCategoryFilter = 'Semua';
+
+        // State Breathing Exercise
+        let breathingInterval = null;
+        let isBreathing = false;
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) return JSON.parse(saved);
+            } catch (e) {
+                console.error('Gagal memuat localStorage:', e);
+            }
+            return JSON.parse(JSON.stringify(initialData));
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                updateUnreadBadge();
+            } catch (e) {
+                console.error('Gagal menyimpan localStorage:', e);
+            }
+        }
+
+        function resetDemoData() {
+            localStorage.removeItem(STORAGE_KEY);
+            appState = JSON.parse(JSON.stringify(initialData));
+            selectedThreadId = appState.threads[0]?.id || null;
+            saveState();
+            renderApp();
+            showToast('Data simulasi berhasil dikembalikan ke awal!', 'success');
+        }
+
+        // ==========================================
+        // 2. SISTEM NAVIGASI & ROLE SWITCHER
+        // ==========================================
+        function switchRole(role) {
+            currentRole = role;
+            const btnStudent = document.getElementById('btn-role-student');
+            const btnCounselor = document.getElementById('btn-role-counselor');
+
+            if (role === 'student') {
+                btnStudent.className = 'flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 bg-white text-sage-800 shadow-sm';
+                btnCounselor.className = 'flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 text-sage-600 hover:text-sage-800 relative';
+                currentTab = 'beranda';
+                showToast('Beralih ke Mode Siswa (Alya Putri)', 'info');
+            } else {
+                btnCounselor.className = 'flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 bg-white text-lavender-600 shadow-sm relative';
+                btnStudent.className = 'flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 text-sage-600 hover:text-sage-800';
+                currentTab = 'bk-inbox';
+                showToast('Beralih ke Mode Guru BK (Bu Rina & Pak Dimas)', 'info');
+            }
+            renderApp();
+        }
+
+        function navigateTo(tab) {
+            currentTab = tab;
+            stopBreathingExercise();
+            renderApp();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateUnreadBadge() {
+            const waitingCount = appState.threads.filter(t => t.status === 'Menunggu Balasan').length;
+            const badge = document.getElementById('unread-badge');
+            if (waitingCount > 0) {
+                badge.textContent = waitingCount;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function renderNavigation() {
+            const nav = document.getElementById('main-nav');
+            const studentTabs = [
+                { id: 'beranda', label: 'Beranda', icon: 'home' },
+                { id: 'curhat', label: 'Kotak Curhat & Chat', icon: 'message-circle-heart' },
+                { id: 'jadwal', label: 'Booking Konseling', icon: 'calendar-heart' },
+                { id: 'edukasi', label: 'Pojok Tenang & Edukasi', icon: 'sparkles' }
+            ];
+
+            const counselorTabs = [
+                { id: 'bk-inbox', label: 'Kotak Masuk Siswa', icon: 'inbox', count: appState.threads.filter(t => t.status === 'Menunggu Balasan').length },
+                { id: 'bk-jadwal', label: 'Kelola Jadwal Konseling', icon: 'calendar-check', count: appState.bookings.filter(b => b.status === 'Menunggu Konfirmasi').length },
+                { id: 'edukasi', label: 'Materi Edukasi Siswa', icon: 'book-open-check' }
+            ];
+
+            const tabs = currentRole === 'student' ? studentTabs : counselorTabs;
+
+            nav.innerHTML = tabs.map(tab => {
+                const isActive = currentTab === tab.id;
+                const activeClasses = currentRole === 'student' 
+                    ? 'bg-sage-600 text-white shadow-sm' 
+                    : 'bg-lavender-600 text-white shadow-sm';
+                const inactiveClasses = 'text-sage-700 hover:bg-sage-100/80';
+
+                return `
+                    <button onclick="navigateTo('${tab.id}')" 
+                        class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all ${isActive ? activeClasses : inactiveClasses}">
+                        <i data-lucide="${tab.icon}" class="w-4 h-4"></i>
+                        <span>${tab.label}</span>
+                        ${tab.count ? `<span class="px-1.5 py-0.5 text-[10px] rounded-full ${isActive ? 'bg-white/25 text-white' : 'bg-rose-100 text-rose-700'} font-bold">${tab.count}</span>` : ''}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 3. RENDER HALAMAN UTAMA
+        // ==========================================
+        function renderApp() {
+            renderNavigation();
+            updateUnreadBadge();
+            const container = document.getElementById('app-content');
+
+            if (currentRole === 'student') {
+                if (currentTab === 'beranda') container.innerHTML = renderStudentHome();
+                else if (currentTab === 'curhat') container.innerHTML = renderStudentChat();
+                else if (currentTab === 'jadwal') container.innerHTML = renderStudentBooking();
+                else if (currentTab === 'edukasi') container.innerHTML = renderSelfHelpCorner();
+            } else {
+                if (currentTab === 'bk-inbox') container.innerHTML = renderCounselorInbox();
+                else if (currentTab === 'bk-jadwal') container.innerHTML = renderCounselorBookings();
+                else if (currentTab === 'edukasi') container.innerHTML = renderSelfHelpCorner();
+            }
+
+            lucide.createIcons();
+
+            // Auto-scroll chat container ke bawah jika sedang di halaman chat
+            const chatBox = document.getElementById('chat-messages-scroll');
+            if (chatBox) {
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }
+        }
+
+        // ==========================================
+        // 4. VIEW SISWA: BERANDA & MOOD CHECK-IN
+        // ==========================================
+        function selectMood(mood) {
+            appState.todayMood = mood;
+            saveState();
+            renderApp();
+            showToast(`Suasana hati "${mood}" dicatat. Terima kasih sudah jujur pada dirimu!`, 'success');
+        }
+
+        function renderStudentHome() {
+            const currentMoodData = MOOD_QUOTES[appState.todayMood] || MOOD_QUOTES['Biasa Saja'];
+            const repliedCount = appState.threads.filter(t => t.status === 'Dibalas Guru BK').length;
+
+            return `
+                <div class="space-y-8">
+                    <!-- Hero Welcome Banner -->
+                    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-sage-600 via-sage-700 to-teal-800 text-white p-6 sm:p-10 shadow-xl shadow-sage-900/10">
+                        <div class="relative z-10 max-w-2xl">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-semibold text-sage-100 mb-4">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Halo, ${appState.currentStudent.name} (${appState.currentStudent.className})
+                            </span>
+                            <h2 class="font-display font-extrabold text-2xl sm:text-4xl leading-tight mb-3">
+                                Gimana kabarmu hari ini? Cerita aja, nggak ada yang menghakimi.
+                            </h2>
+                            <p class="text-sage-100 text-sm sm:text-base leading-relaxed mb-6">
+                                RuangCerita BK adalah ruang amanmu. Kamu bisa curhat secara anonim, atur jadwal ngobrol santai bareng Guru BK, atau sekadar menenangkan pikiran sejenak.
+                            </p>
+                            <div class="flex flex-wrap gap-3">
+                                <button onclick="navigateTo('curhat')" class="flex items-center gap-2 px-5 py-3 rounded-2xl bg-white text-sage-800 hover:bg-cream-100 font-bold text-sm shadow-md transition active:scale-95">
+                                    <i data-lucide="message-circle-heart" class="w-4 h-4 text-sage-600"></i>
+                                    <span>Mulai Curhat Sekarang</span>
+                                </button>
+                                <button onclick="navigateTo('jadwal')" class="flex items-center gap-2 px-5 py-3 rounded-2xl bg-sage-500/40 hover:bg-sage-500/60 border border-white/25 text-white font-semibold text-sm transition active:scale-95">
+                                    <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                                    <span>Booking Jadwal BK</span>
+                                </button>
+                            </div>
+                        </div>
+                        <!-- Decorative Elements -->
+                        <div class="hidden lg:flex absolute right-10 bottom-6 w-48 h-48 rounded-full bg-white/10 items-center justify-center animate-float">
+                            <div class="w-36 h-36 rounded-full bg-white/15 flex items-center justify-center text-6xl">
+                                🌿
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Mood Check-in Harian -->
+                    <section class="bg-white rounded-3xl p-6 sm:p-8 border border-sage-200/80 shadow-sm">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+                            <div>
+                                <h3 class="font-display font-extrabold text-xl text-sage-900">Mood Check-in Harian</h3>
+                                <p class="text-sm text-sage-600">Pilih emoji yang paling menggambarkan perasaanmu saat ini:</p>
+                            </div>
+                            <span class="text-xs font-semibold px-3 py-1 rounded-full bg-sage-100 text-sage-700 self-start">
+                                Hari ini: ${appState.todayMood}
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-6">
+                            ${Object.keys(MOOD_QUOTES).map(mood => {
+                                const item = MOOD_QUOTES[mood];
+                                const isSelected = appState.todayMood === mood;
+                                return `
+                                    <button onclick="selectMood('${mood}')" 
+                                        class="flex flex-col items-center justify-center p-4 rounded-2xl border-2 transition-all duration-200 ${isSelected ? 'border-sage-500 bg-sage-50 scale-[1.02] shadow-sm' : 'border-sage-100 hover:border-sage-300 bg-cream-50/50'}">
+                                        <span class="text-3xl sm:text-4xl mb-2">${item.emoji}</span>
+                                        <span class="text-xs sm:text-sm font-bold ${isSelected ? 'text-sage-900' : 'text-sage-700'}">${mood}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <!-- Kartu Afirmasi Positif Berdasarkan Mood -->
+                        <div class="rounded-2xl p-5 border ${currentMoodData.color} transition-all">
+                            <div class="flex items-start gap-3.5">
+                                <span class="text-2xl mt-0.5">${currentMoodData.emoji}</span>
+                                <div>
+                                    <h4 class="font-display font-bold text-base mb-1">${currentMoodData.title}</h4>
+                                    <p class="text-sm leading-relaxed opacity-90">"${currentMoodData.quote}"</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Quick Access Cards -->
+                    <section class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                        <!-- Card 1 -->
+                        <div onclick="navigateTo('curhat')" class="group cursor-pointer bg-white rounded-3xl p-6 border border-sage-200/80 hover:border-sage-400 shadow-sm hover:shadow-md transition-all">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 rounded-2xl bg-sage-100 text-sage-700 flex items-center justify-center group-hover:scale-110 transition-transform">
+                                    <i data-lucide="messages-square" class="w-6 h-6"></i>
+                                </div>
+                                ${repliedCount > 0 ? `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">${repliedCount} Balasan Baru</span>` : ''}
+                            </div>
+                            <h4 class="font-display font-extrabold text-lg text-sage-900 mb-1.5">Kotak Curhat & Chat BK</h4>
+                            <p class="text-sm text-sage-600 leading-relaxed mb-4">Kirim pesan rahasia atau pakai nama samaran lucu. Guru BK siap membalas dengan hangat.</p>
+                            <span class="inline-flex items-center gap-1 text-xs font-bold text-sage-700 group-hover:translate-x-1 transition-transform">
+                                Buka Percakapan <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </span>
+                        </div>
+
+                        <!-- Card 2 -->
+                        <div onclick="navigateTo('edukasi')" class="group cursor-pointer bg-white rounded-3xl p-6 border border-sage-200/80 hover:border-lavender-500 shadow-sm hover:shadow-md transition-all">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 rounded-2xl bg-lavender-100 text-lavender-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                                    <i data-lucide="wind" class="w-6 h-6"></i>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-full bg-lavender-50 text-lavender-600 text-xs font-bold">Latihan 4-7-8</span>
+                            </div>
+                            <h4 class="font-display font-extrabold text-lg text-sage-900 mb-1.5">Pojok Tenang & Self-Help</h4>
+                            <p class="text-sm text-sage-600 leading-relaxed mb-4">Lagi panik sebelum ujian atau overthinking? Coba latihan napas interaktif & baca tips ringan.</p>
+                            <span class="inline-flex items-center gap-1 text-xs font-bold text-lavender-600 group-hover:translate-x-1 transition-transform">
+                                Tenangkan Pikiran <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </span>
+                        </div>
+
+                        <!-- Card 3 -->
+                        <div onclick="openSosModal()" class="group cursor-pointer bg-rose-50/70 rounded-3xl p-6 border border-rose-200 hover:border-rose-400 shadow-sm hover:shadow-md transition-all">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                                    <i data-lucide="shield-alert" class="w-6 h-6"></i>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-bold">Prioritas</span>
+                            </div>
+                            <h4 class="font-display font-extrabold text-lg text-rose-950 mb-1.5">Lapor Aman Anti-Bullying</h4>
+                            <p class="text-sm text-rose-800/80 leading-relaxed mb-4">Melihat atau mengalami perundungan? Laporkan secara aman dan terlindungi tanpa takut.</p>
+                            <span class="inline-flex items-center gap-1 text-xs font-bold text-rose-700 group-hover:translate-x-1 transition-transform">
+                                Buat Laporan Aman <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </span>
+                        </div>
+                    </section>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // 5. VIEW SISWA: KOTAK CURHAT & CHAT INTERAKTIF
+        // ==========================================
+        function renderStudentChat() {
+            const activeThread = appState.threads.find(t => t.id === selectedThreadId) || appState.threads[0];
+
+            return `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Kolom Kiri: Form Curhat Baru + Daftar Riwayat Utas -->
+                    <div class="lg:col-span-5 space-y-6">
+                        <!-- Form Buat Curhat Baru -->
+                        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-sage-200 shadow-sm">
+                            <div class="flex items-center gap-2.5 mb-4">
+                                <div class="w-9 h-9 rounded-xl bg-sage-100 text-sage-700 flex items-center justify-center">
+                                    <i data-lucide="pen-line" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-display font-extrabold text-lg text-sage-900">Tulis Curhat Baru</h3>
+                                    <p class="text-xs text-sage-600">Ceritakan apa saja yang sedang kamu rasakan</p>
+                                </div>
+                            </div>
+
+                            <form onsubmit="createNewThread(event)" class="space-y-3.5">
+                                <!-- Toggle Mode Anonim -->
+                                <div class="flex items-center justify-between p-3 rounded-2xl bg-lavender-50 border border-lavender-200/80">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="text-xl">🎭</span>
+                                        <div>
+                                            <p class="text-xs sm:text-sm font-bold text-gray-800">Mode Anonim / Samaran</p>
+                                            <p id="anon-helper-text" class="text-[11px] text-lavender-600 font-medium">Identitas disembunyikan (Avatar lucu otomatis)</p>
+                                        </div>
+                                    </div>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" id="new-msg-anon" checked onchange="toggleAnonLabel(this)" class="sr-only peer">
+                                        <div class="w-11 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-lavender-600"></div>
+                                    </label>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-bold text-sage-800 mb-1">Kategori Topik</label>
+                                        <select id="new-msg-category" class="w-full rounded-xl border border-sage-200 bg-sage-50/50 px-3 py-2.5 text-xs sm:text-sm focus:bg-white focus:border-sage-500 focus:outline-none">
+                                            <option value="Akademik & Belajar">📚 Akademik & Belajar</option>
+                                            <option value="Pertemanan & Sosial">🤝 Pertemanan & Sosial</option>
+                                            <option value="Keluarga">🏡 Keluarga</option>
+                                            <option value="Percintaan / Remaja">💌 Percintaan / Remaja</option>
+                                            <option value="Karir & Masa Depan">🧭 Karir & Masa Depan</option>
+                                            <option value="Bullying / Perundungan">🛡️ Bullying / Perundungan</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-sage-800 mb-1">Seberapa Mendesak?</label>
+                                        <select id="new-msg-urgency" class="w-full rounded-xl border border-sage-200 bg-sage-50/50 px-3 py-2.5 text-xs sm:text-sm focus:bg-white focus:border-sage-500 focus:outline-none">
+                                            <option value="Biasa">🟢 Santai / Ingin Berbagi</option>
+                                            <option value="Sedang">🟡 Cukup Mengganggu Pikiran</option>
+                                            <option value="Tinggi">🟠 Butuh Saran Segera</option>
+                                            <option value="Mendesak">🔴 Mendesak / Darurat</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-bold text-sage-800 mb-1">Judul Singkat Cerita</label>
+                                    <input type="text" id="new-msg-subject" required placeholder="Contoh: Bingung bagi waktu belajar & ekskul..." 
+                                        class="w-full rounded-xl border border-sage-200 bg-sage-50/50 px-3.5 py-2.5 text-sm focus:bg-white focus:border-sage-500 focus:outline-none">
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-bold text-sage-800 mb-1">Isi Pesanmu</label>
+                                    <textarea id="new-msg-text" rows="3" required placeholder="Tulis ceritamu dengan nyaman di sini..." 
+                                        class="w-full rounded-xl border border-sage-200 bg-sage-50/50 px-3.5 py-2.5 text-sm focus:bg-white focus:border-sage-500 focus:outline-none"></textarea>
+                                </div>
+
+                                <button type="submit" class="w-full py-3 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-sm shadow-md shadow-sage-600/20 flex items-center justify-center gap-2 transition active:scale-[0.99]">
+                                    <i data-lucide="send" class="w-4 h-4"></i>
+                                    <span>Kirim ke Guru BK</span>
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Daftar Utas Percakapan Siswa -->
+                        <div class="bg-white rounded-3xl p-5 border border-sage-200 shadow-sm">
+                            <h4 class="font-display font-extrabold text-base text-sage-900 mb-3">Riwayat Percakapanmu (${appState.threads.length})</h4>
+                            <div class="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+                                ${appState.threads.map(t => {
+                                    const isSelected = activeThread && activeThread.id === t.id;
+                                    const statusBadge = t.status === 'Dibalas Guru BK' 
+                                        ? 'bg-emerald-100 text-emerald-700' 
+                                        : (t.status === 'Selesai' ? 'bg-gray-100 text-gray-600' : 'bg-amber-100 text-amber-800');
+                                    return `
+                                        <div onclick="selectThread('${t.id}')" 
+                                            class="cursor-pointer p-3.5 rounded-2xl border transition-all ${isSelected ? 'bg-sage-50 border-sage-500 shadow-sm' : 'bg-white border-sage-100 hover:bg-sage-50/50'}">
+                                            <div class="flex items-center justify-between gap-2 mb-1">
+                                                <span class="text-[11px] font-bold text-sage-600">${t.category}</span>
+                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${statusBadge}">${t.status}</span>
+                                            </div>
+                                            <p class="font-bold text-sm text-sage-900 line-clamp-1">${t.subject}</p>
+                                            <div class="flex items-center justify-between mt-2 text-[11px] text-sage-500">
+                                                <span>${t.isAnonymous ? `🎭 ${t.studentName}` : `👤 ${t.studentName}`}</span>
+                                                <span>${t.createdAt}</span>
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kolom Kanan: Ruang Chat Aktif -->
+                    <div class="lg:col-span-7">
+                        ${activeThread ? renderChatThreadPanel(activeThread, 'student') : `
+                            <div class="bg-white rounded-3xl p-10 border border-sage-200 text-center h-full flex flex-col items-center justify-center">
+                                <span class="text-5xl mb-3">💌</span>
+                                <h3 class="font-display font-bold text-lg text-sage-900">Belum Ada Percakapan Dipilih</h3>
+                                <p class="text-sm text-sage-600">Pilih percakapan di sebelah kiri atau mulai tulis curhat barumu.</p>
+                            </div>
+                        `}
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleAnonLabel(checkbox) {
+            const helper = document.getElementById('anon-helper-text');
+            if (checkbox.checked) {
+                helper.textContent = 'Identitas disembunyikan (Avatar lucu otomatis)';
+            } else {
+                helper.textContent = `Menggunakan identitas: ${appState.currentStudent.name} (${appState.currentStudent.className})`;
+            }
+        }
+
+        function selectThread(id) {
+            selectedThreadId = id;
+            renderApp();
+        }
+
+        function createNewThread(e) {
+            e.preventDefault();
+            const isAnon = document.getElementById('new-msg-anon').checked;
+            const category = document.getElementById('new-msg-category').value;
+            const urgency = document.getElementById('new-msg-urgency').value;
+            const subject = document.getElementById('new-msg-subject').value.trim();
+            const text = document.getElementById('new-msg-text').value.trim();
+
+            if (!subject || !text) return;
+
+            const randomAvatar = ANONYMOUS_AVATARS[Math.floor(Math.random() * ANONYMOUS_AVATARS.length)];
+            const newId = 'msg-' + Date.now();
+
+            const newThread = {
+                id: newId,
+                studentName: isAnon ? randomAvatar.name : appState.currentStudent.name,
+                realName: appState.currentStudent.name,
+                studentClass: appState.currentStudent.className,
+                isAnonymous: isAnon,
+                avatar: isAnon ? randomAvatar : { name: appState.currentStudent.name, emoji: '😊', color: 'bg-sage-200 text-sage-800' },
+                category,
+                urgency,
+                subject,
+                status: 'Menunggu Balasan',
+                createdAt: 'Baru saja',
+                messages: [
+                    {
+                        sender: 'student',
+                        senderLabel: isAnon ? `${randomAvatar.name} (Anonim)` : `${appState.currentStudent.name} (${appState.currentStudent.className})`,
+                        text,
+                        time: getCurrentTimeStr()
+                    }
+                ]
+            };
+
+            appState.threads.unshift(newThread);
+            selectedThreadId = newId;
+            saveState();
+            renderApp();
+            showToast('Curhatmu berhasil terkirim ke Guru BK! Coba cek Mode Guru BK di atas untuk membalasnya.', 'success');
+        }
+
+        // ==========================================
+        // 6. KOMPONEN BERSAMA: THREAD PERCAKAPAN (CHAT)
+        // ==========================================
+        function renderChatThreadPanel(thread, viewerRole) {
+            const urgencyColors = {
+                'Biasa': 'bg-emerald-100 text-emerald-800',
+                'Sedang': 'bg-amber-100 text-amber-800',
+                'Tinggi': 'bg-orange-100 text-orange-800',
+                'Mendesak': 'bg-rose-100 text-rose-800'
+            };
+
+            return `
+                <div class="bg-white rounded-3xl border border-sage-200 shadow-sm flex flex-col h-[640px] overflow-hidden">
+                    <!-- Chat Header -->
+                    <div class="p-4 sm:p-5 border-b border-sage-100 bg-sage-50/60 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-2xl ${thread.avatar.color} flex items-center justify-center text-2xl shadow-sm shrink-0">
+                                ${thread.avatar.emoji}
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <h3 class="font-display font-extrabold text-base sm:text-lg text-sage-900 leading-tight">
+                                        ${thread.subject}
+                                    </h3>
+                                </div>
+                                <div class="flex items-center gap-2 text-xs text-sage-600 mt-0.5 flex-wrap">
+                                    <span class="font-semibold">${thread.isAnonymous ? `${thread.studentName} (Anonim)` : `${thread.studentName} • ${thread.studentClass}`}</span>
+                                    <span>•</span>
+                                    <span>${thread.category}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-xl text-[11px] font-bold ${urgencyColors[thread.urgency] || 'bg-gray-100'}">
+                                Urgensi: ${thread.urgency}
+                            </span>
+                            ${viewerRole === 'counselor' && thread.status !== 'Selesai' ? `
+                                <button onclick="markThreadDone('${thread.id}')" title="Tandai Selesai"
+                                    class="px-3 py-1.5 rounded-xl bg-sage-100 hover:bg-sage-200 text-sage-800 text-xs font-bold transition">
+                                    ✓ Selesai
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+
+                    <!-- Chat Messages Area -->
+                    <div id="chat-messages-scroll" class="flex-1 p-4 sm:p-6 overflow-y-auto space-y-4 bg-cream-50/60">
+                        <div class="text-center">
+                            <span class="inline-block px-3 py-1 rounded-full bg-sage-100/80 text-[11px] text-sage-600 font-medium">
+                                🔒 Percakapan ini bersifat rahasia antara Siswa & Guru BK
+                            </span>
+                        </div>
+
+                        ${thread.messages.map(msg => {
+                            const isFromCounselor = msg.sender === 'counselor';
+                            // Align kanan jika pengirim sesuai dengan viewer saat ini
+                            const isSelf = (viewerRole === 'student' && !isFromCounselor) || (viewerRole === 'counselor' && isFromCounselor);
+
+                            return `
+                                <div class="flex flex-col ${isSelf ? 'items-end' : 'items-start'}">
+                                    <span class="text-[11px] font-semibold text-sage-500 mb-1 px-1">
+                                        ${msg.senderLabel} • ${msg.time}
+                                    </span>
+                                    <div class="max-w-[85%] sm:max-w-[78%] rounded-2xl px-4 py-3 text-sm leading-relaxed shadow-sm ${
+                                        isFromCounselor 
+                                            ? 'bg-lavender-600 text-white rounded-tl-sm' 
+                                            : 'bg-white border border-sage-200 text-sage-900 rounded-tr-sm'
+                                    }">
+                                        ${msg.text.replace(/\n/g, '<br>')}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <!-- Template Respons Cepat (Khusus Mode Guru BK) -->
+                    ${viewerRole === 'counselor' ? `
+                        <div class="px-4 py-2.5 bg-lavender-50/80 border-t border-lavender-100">
+                            <p class="text-[11px] font-bold text-lavender-600 mb-1.5 flex items-center gap-1">
+                                <i data-lucide="sparkles" class="w-3 h-3"></i> Template Respons Cepat Empatik (Klik untuk pakai):
+                            </p>
+                            <div class="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+                                ${COUNSELOR_TEMPLATES.map((tpl, idx) => `
+                                    <button type="button" onclick="applyCounselorTemplate(${idx})" 
+                                        class="shrink-0 max-w-xs truncate px-3 py-1.5 rounded-xl bg-white hover:bg-lavender-100 border border-lavender-200 text-xs text-gray-700 transition">
+                                        "${tpl}"
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    <!-- Input Balasan -->
+                    <form onsubmit="sendChatReply(event, '${thread.id}', '${viewerRole}')" class="p-3.5 sm:p-4 bg-white border-t border-sage-200 flex items-end gap-2.5">
+                        <textarea id="reply-input-${thread.id}" rows="2" required 
+                            placeholder="${viewerRole === 'counselor' ? 'Tulis balasan yang hangat & menenangkan untuk siswa...' : 'Tulis balasan lanjutan untuk Guru BK...'}"
+                            class="flex-1 rounded-2xl border border-sage-200 bg-sage-50/50 px-4 py-2.5 text-sm focus:bg-white focus:border-sage-500 focus:outline-none resize-none"></textarea>
+                        <button type="submit" 
+                            class="px-4 sm:px-5 py-3 rounded-2xl ${viewerRole === 'counselor' ? 'bg-lavender-600 hover:bg-lavender-500' : 'bg-sage-600 hover:bg-sage-700'} text-white font-bold text-sm shadow-md transition active:scale-95 flex items-center gap-1.5 shrink-0">
+                            <span>Kirim</span>
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                        </button>
+                    </form>
+                </div>
+            `;
+        }
+
+        function applyCounselorTemplate(index) {
+            const activeThread = appState.threads.find(t => t.id === selectedThreadId);
+            if (!activeThread) return;
+            const input = document.getElementById(`reply-input-${activeThread.id}`);
+            if (input) {
+                input.value = COUNSELOR_TEMPLATES[index];
+                input.focus();
+            }
+        }
+
+        function sendChatReply(e, threadId, senderRole) {
+            e.preventDefault();
+            const input = document.getElementById(`reply-input-${threadId}`);
+            const text = input.value.trim();
+            if (!text) return;
+
+            const thread = appState.threads.find(t => t.id === threadId);
+            if (!thread) return;
+
+            if (senderRole === 'counselor') {
+                thread.messages.push({
+                    sender: 'counselor',
+                    senderLabel: 'Bu Rina, S.Pd. (Guru BK)',
+                    text,
+                    time: getCurrentTimeStr()
+                });
+                thread.status = 'Dibalas Guru BK';
+                showToast('Balasan terkirim! Siswa dapat langsung membacanya di Mode Siswa.', 'success');
+            } else {
+                thread.messages.push({
+                    sender: 'student',
+                    senderLabel: thread.isAnonymous ? `${thread.studentName} (Anonim)` : `${thread.studentName} (${thread.studentClass})`,
+                    text,
+                    time: getCurrentTimeStr()
+                });
+                thread.status = 'Menunggu Balasan';
+                showToast('Pesan lanjutan terkirim ke Guru BK.', 'success');
+            }
+
+            saveState();
+            renderApp();
+        }
+
+        function markThreadDone(threadId) {
+            const thread = appState.threads.find(t => t.id === threadId);
+            if (thread) {
+                thread.status = 'Selesai';
+                saveState();
+                renderApp();
+                showToast('Sesi percakapan ditandai selesai.', 'info');
+            }
+        }
+
+        // ==========================================
+        // 7. VIEW GURU BK: KOTAK MASUK & BALAS SISWA
+        // ==========================================
+        function setCounselorFilter(status) {
+            counselorFilter = status;
+            renderApp();
+        }
+
+        function setCounselorCategory(cat) {
+            counselorCategoryFilter = cat;
+            renderApp();
+        }
+
+        function renderCounselorInbox() {
+            const filteredThreads = appState.threads.filter(t => {
+                const matchStatus = counselorFilter === 'all' || t.status === counselorFilter;
+                const matchCat = counselorCategoryFilter === 'Semua' || t.category === counselorCategoryFilter;
+                return matchStatus && matchCat;
+            });
+
+            const activeThread = filteredThreads.find(t => t.id === selectedThreadId) || filteredThreads[0] || null;
+            if (activeThread && activeThread.id !== selectedThreadId) {
+                selectedThreadId = activeThread.id;
+            }
+
+            const totalWaiting = appState.threads.filter(t => t.status === 'Menunggu Balasan').length;
+            const totalReplied = appState.threads.filter(t => t.status === 'Dibalas Guru BK').length;
+
+            return `
+                <div class="space-y-6">
+                    <!-- Header Statistik Guru BK -->
+                    <div class="bg-white rounded-3xl p-5 sm:p-6 border border-lavender-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-lavender-100 text-lavender-600 text-xs font-bold mb-2">
+                                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Dashboard Konselor • Bu Rina, S.Pd.
+                            </div>
+                            <h2 class="font-display font-extrabold text-xl sm:text-2xl text-gray-900">Kotak Masuk Curhat Siswa</h2>
+                            <p class="text-xs sm:text-sm text-gray-600">Dengarkan dengan empati, jaga kerahasiaan, dan bantu siswa menemukan kekuatannya.</p>
+                        </div>
+
+                        <div class="flex gap-3">
+                            <div class="px-4 py-3 rounded-2xl bg-amber-50 border border-amber-200 text-center">
+                                <p class="text-xl font-extrabold text-amber-700">${totalWaiting}</p>
+                                <p class="text-[11px] font-bold text-amber-800">Perlu Dibalas</p>
+                            </div>
+                            <div class="px-4 py-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-center">
+                                <p class="text-xl font-extrabold text-emerald-700">${totalReplied}</p>
+                                <p class="text-[11px] font-bold text-emerald-800">Sudah Dibalas</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Filter Bar -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-sage-200">
+                        <div class="flex flex-wrap gap-1.5">
+                            ${['all', 'Menunggu Balasan', 'Dibalas Guru BK', 'Selesai'].map(st => {
+                                const label = st === 'all' ? 'Semua Pesan' : st;
+                                const active = counselorFilter === st;
+                                return `
+                                    <button onclick="setCounselorFilter('${st}')" 
+                                        class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${active ? 'bg-lavender-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}">
+                                        ${label}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <select onchange="setCounselorCategory(this.value)" class="rounded-xl border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-semibold text-gray-700 focus:outline-none">
+                            <option value="Semua" ${counselorCategoryFilter === 'Semua' ? 'selected' : ''}>Semua Kategori</option>
+                            <option value="Akademik & Belajar" ${counselorCategoryFilter === 'Akademik & Belajar' ? 'selected' : ''}>Akademik & Belajar</option>
+                            <option value="Pertemanan & Sosial" ${counselorCategoryFilter === 'Pertemanan & Sosial' ? 'selected' : ''}>Pertemanan & Sosial</option>
+                            <option value="Keluarga" ${counselorCategoryFilter === 'Keluarga' ? 'selected' : ''}>Keluarga</option>
+                            <option value="Percintaan / Remaja" ${counselorCategoryFilter === 'Percintaan / Remaja' ? 'selected' : ''}>Percintaan / Remaja</option>
+                            <option value="Karir & Masa Depan" ${counselorCategoryFilter === 'Karir & Masa Depan' ? 'selected' : ''}>Karir & Masa Depan</option>
+                            <option value="Bullying / Perundungan" ${counselorCategoryFilter === 'Bullying / Perundungan' ? 'selected' : ''}>Bullying / Perundungan</option>
+                        </select>
+                    </div>
+
+                    <!-- Split View: Daftar Pesan & Panel Balas -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <div class="lg:col-span-5 space-y-3 max-h-[640px] overflow-y-auto pr-1">
+                            ${filteredThreads.length === 0 ? `
+                                <div class="bg-white rounded-3xl p-8 border border-sage-200 text-center">
+                                    <p class="text-sm text-gray-500">Tidak ada pesan yang sesuai dengan filter ini.</p>
+                                </div>
+                            ` : filteredThreads.map(t => {
+                                const isSelected = activeThread && activeThread.id === t.id;
+                                const isUrgent = t.urgency === 'Mendesak' || t.urgency === 'Tinggi';
+                                return `
+                                    <div onclick="selectThread('${t.id}')" 
+                                        class="cursor-pointer p-4 rounded-3xl border transition-all ${isSelected ? 'bg-lavender-50/70 border-lavender-500 shadow-md' : 'bg-white border-sage-200 hover:border-lavender-300'}">
+                                        <div class="flex items-center justify-between gap-2 mb-2">
+                                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${t.status === 'Menunggu Balasan' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700'}">
+                                                ${t.status}
+                                            </span>
+                                            ${isUrgent ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-extrabold">⚠️ ${t.urgency}</span>` : ''}
+                                        </div>
+                                        <h4 class="font-display font-extrabold text-sm sm:text-base text-gray-900 mb-1">${t.subject}</h4>
+                                        <p class="text-xs text-gray-600 line-clamp-2 mb-3">${t.messages[t.messages.length - 1].text}</p>
+                                        <div class="flex items-center justify-between text-[11px] text-gray-500 pt-2 border-t border-gray-100">
+                                            <span class="font-semibold text-gray-700">${t.avatar.emoji} ${t.isAnonymous ? `${t.studentName} (Anonim)` : `${t.studentName} (${t.studentClass})`}</span>
+                                            <span>${t.createdAt}</span>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <div class="lg:col-span-7">
+                            ${activeThread ? renderChatThreadPanel(activeThread, 'counselor') : `
+                                <div class="bg-white rounded-3xl p-10 border border-sage-200 text-center h-full flex flex-col items-center justify-center">
+                                    <span class="text-4xl mb-2">💬</span>
+                                    <p class="text-sm text-gray-600">Pilih salah satu pesan siswa di samping untuk membaca dan membalas.</p>
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // 8. BOOKING JADWAL KONSELING (SISWA & GURU BK)
+        // ==========================================
+        function renderStudentBooking() {
+            return `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Form Booking -->
+                    <div class="lg:col-span-6 bg-white rounded-3xl p-6 sm:p-7 border border-sage-200 shadow-sm">
+                        <div class="flex items-center gap-3 mb-5">
+                            <div class="w-11 h-11 rounded-2xl bg-sage-100 text-sage-700 flex items-center justify-center">
+                                <i data-lucide="calendar-heart" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-display font-extrabold text-xl text-sage-900">Booking Sesi Konseling</h3>
+                                <p class="text-xs text-sage-600">Pilih waktu yang nyaman buatmu ngobrol lebih dalam</p>
+                            </div>
+                        </div>
+
+                        <form onsubmit="submitBooking(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-sage-800 mb-1.5">Pilih Guru BK</label>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="counselor" value="Bu Rina, S.Pd." checked class="peer sr-only">
+                                        <div class="p-3.5 rounded-2xl border-2 border-sage-100 peer-checked:border-sage-600 peer-checked:bg-sage-50 transition">
+                                            <p class="font-bold text-sm text-sage-900">👩‍🏫 Bu Rina, S.Pd.</p>
+                                            <p class="text-[11px] text-sage-600">Konseling Pribadi & Karir</p>
+                                        </div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="counselor" value="Pak Dimas, M.Psi." class="peer sr-only">
+                                        <div class="p-3.5 rounded-2xl border-2 border-sage-100 peer-checked:border-sage-600 peer-checked:bg-sage-50 transition">
+                                            <p class="font-bold text-sm text-sage-900">👨‍🏫 Pak Dimas, M.Psi.</p>
+                                            <p class="text-[11px] text-sage-600">Psikologi Remaja & Akademik</p>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-sage-800 mb-1.5">Metode Konseling</label>
+                                <select id="bk-method" class="w-full rounded-2xl border border-sage-200 bg-sage-50/50 px-4 py-3 text-sm focus:bg-white focus:border-sage-500 focus:outline-none">
+                                    <option value="Tatap Muka di Ruang BK">🏫 Tatap Muka di Ruang BK (Nyaman & Privat)</option>
+                                    <option value="Panggilan Suara (Voice Call)">📞 Panggilan Suara / Telepon</option>
+                                    <option value="Video Call (Google Meet)">💻 Video Call Online</option>
+                                </select>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-sage-800 mb-1.5">Tanggal Sesi</label>
+                                    <input type="date" id="bk-date" required value="2025-05-20"
+                                        class="w-full rounded-2xl border border-sage-200 bg-sage-50/50 px-4 py-2.5 text-sm focus:bg-white focus:border-sage-500 focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-sage-800 mb-1.5">Pilihan Jam</label>
+                                    <select id="bk-time" class="w-full rounded-2xl border border-sage-200 bg-sage-50/50 px-4 py-2.5 text-sm focus:bg-white focus:border-sage-500 focus:outline-none">
+                                        <option value="09:45 WIB (Istirahat 1)">09:45 WIB (Istirahat 1)</option>
+                                        <option value="12:15 WIB (Istirahat 2)">12:15 WIB (Istirahat 2)</option>
+                                        <option value="14:30 WIB (Pulang Sekolah)">14:30 WIB (Pulang Sekolah)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-sage-800 mb-1.5">Topik Singkat yang Ingin Dibahas</label>
+                                <textarea id="bk-topic" rows="2" required placeholder="Contoh: Mau konsultasi rencana jurusan kuliah setelah lulus..." 
+                                    class="w-full rounded-2xl border border-sage-200 bg-sage-50/50 px-4 py-2.5 text-sm focus:bg-white focus:border-sage-500 focus:outline-none"></textarea>
+                            </div>
+
+                            <button type="submit" class="w-full py-3.5 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-sm shadow-md transition active:scale-[0.99]">
+                                Ajukan Jadwal Konseling
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Daftar Jadwal Siswa -->
+                    <div class="lg:col-span-6 space-y-4">
+                        <div class="bg-white rounded-3xl p-6 border border-sage-200 shadow-sm">
+                            <h3 class="font-display font-extrabold text-lg text-sage-900 mb-1">Jadwal Konseling Kamu</h3>
+                            <p class="text-xs text-sage-600 mb-4">Pantau status konfirmasi dan catatan dari Guru BK di sini.</p>
+
+                            <div class="space-y-3.5">
+                                ${appState.bookings.map(b => {
+                                    const badgeClass = b.status === 'Disetujui' 
+                                        ? 'bg-emerald-100 text-emerald-700' 
+                                        : (b.status === 'Dijadwalkan Ulang' ? 'bg-amber-100 text-amber-800' : 'bg-sky-100 text-sky-700');
+                                    return `
+                                        <div class="p-4 rounded-2xl border border-sage-200/80 bg-cream-50/50">
+                                            <div class="flex items-center justify-between gap-2 mb-2">
+                                                <span class="font-bold text-sm text-sage-900">${b.counselor}</span>
+                                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badgeClass}">${b.status}</span>
+                                            </div>
+                                            <p class="text-xs text-sage-700 font-medium mb-1">📅 ${b.date} • ⏰ ${b.time}</p>
+                                            <p class="text-xs text-sage-600 mb-2">📍 ${b.method}</p>
+                                            <p class="text-xs bg-white p-2.5 rounded-xl border border-sage-100 text-gray-700">
+                                                <strong>Topik:</strong> ${b.topic}
+                                            </p>
+                                            ${b.counselorNote ? `
+                                                <div class="mt-2.5 p-2.5 rounded-xl bg-lavender-50 border border-lavender-200 text-xs text-lavender-900">
+                                                    <strong>💬 Catatan Guru BK:</strong> ${b.counselorNote}
+                                                </div>
+                                            ` : ''}
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function submitBooking(e) {
+            e.preventDefault();
+            const counselor = document.querySelector('input[name="counselor"]:checked').value;
+            const method = document.getElementById('bk-method').value;
+            const date = document.getElementById('bk-date').value;
+            const time = document.getElementById('bk-time').value;
+            const topic = document.getElementById('bk-topic').value.trim();
+
+            appState.bookings.unshift({
+                id: 'bk-' + Date.now(),
+                studentName: appState.currentStudent.name,
+                studentClass: appState.currentStudent.className,
+                counselor,
+                method,
+                date,
+                time,
+                topic,
+                status: 'Menunggu Konfirmasi',
+                counselorNote: ''
+            });
+
+            saveState();
+            renderApp();
+            showToast('Pengajuan jadwal berhasil dikirim! Guru BK akan segera mengonfirmasi.', 'success');
+        }
+
+        function renderCounselorBookings() {
+            return `
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-lavender-200 shadow-sm">
+                    <div class="mb-6">
+                        <h2 class="font-display font-extrabold text-xl sm:text-2xl text-gray-900">Kelola Pengajuan Jadwal Konseling</h2>
+                        <p class="text-sm text-gray-600">Setujui jadwal atau berikan catatan ramah untuk siswa yang akan konseling.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        ${appState.bookings.map(b => `
+                            <div class="p-5 rounded-3xl border border-gray-200 bg-cream-50/40 flex flex-col justify-between gap-4">
+                                <div>
+                                    <div class="flex items-center justify-between gap-2 mb-2">
+                                        <span class="font-bold text-base text-gray-900">${b.studentName} <span class="text-xs font-normal text-gray-500">(${b.studentClass})</span></span>
+                                        <span class="px-3 py-1 rounded-full text-xs font-bold ${b.status === 'Disetujui' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${b.status}</span>
+                                    </div>
+                                    <div class="text-xs text-gray-600 space-y-1 mb-3">
+                                        <p><strong>Konselor Tujuan:</strong> ${b.counselor}</p>
+                                        <p><strong>Waktu:</strong> ${b.date} | ${b.time}</p>
+                                        <p><strong>Metode:</strong> ${b.method}</p>
+                                    </div>
+                                    <div class="p-3 rounded-2xl bg-white border border-gray-200 text-xs text-gray-800 mb-3">
+                                        <strong>Topik Konseling:</strong><br>${b.topic}
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-gray-600 mb-1">Catatan untuk Siswa:</label>
+                                        <input type="text" id="note-${b.id}" value="${b.counselorNote || ''}" placeholder="Tulis pesan singkat (misal: Ditunggu di ruang BK ya)..."
+                                            class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs focus:border-lavender-500 focus:outline-none">
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-wrap gap-2 pt-2 border-t border-gray-200/70">
+                                    <button onclick="updateBookingStatus('${b.id}', 'Disetujui')" class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                                        ✓ Setujui Jadwal
+                                    </button>
+                                    <button onclick="updateBookingStatus('${b.id}', 'Dijadwalkan Ulang')" class="flex-1 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition">
+                                        ↻ Reschedule
+                                    </button>
+                                    <button onclick="updateBookingStatus('${b.id}', 'Selesai')" class="px-3 py-2 rounded-xl bg-gray-200 hover:bg-gray-300 text-gray-800 text-xs font-bold transition">
+                                        Selesai
+                                    </button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateBookingStatus(id, status) {
+            const booking = appState.bookings.find(b => b.id === id);
+            if (!booking) return;
+            const noteInput = document.getElementById(`note-${id}`);
+            booking.status = status;
+            if (noteInput) booking.counselorNote = noteInput.value.trim();
+            saveState();
+            renderApp();
+            showToast(`Status jadwal ${booking.studentName} diubah menjadi "${status}".`, 'success');
+        }
+
+        // ==========================================
+        // 9. POJOK TENANG: BREATHING 4-7-8 & ARTIKEL
+        // ==========================================
+        function renderSelfHelpCorner() {
+            return `
+                <div class="space-y-8">
+                    <!-- Interactive 4-7-8 Breathing Exercise -->
+                    <section class="bg-gradient-to-br from-sage-50 via-white to-lavender-50 rounded-3xl p-6 sm:p-10 border border-sage-200 shadow-sm">
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                            <div class="lg:col-span-6 space-y-4">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-lavender-100 text-lavender-600 text-xs font-bold">
+                                    <i data-lucide="wind" class="w-3.5 h-3.5"></i> Relaksasi Cepat 1 Menit
+                                </span>
+                                <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-sage-900">
+                                    Latihan Pernapasan 4-7-8
+                                </h2>
+                                <p class="text-sm text-sage-700 leading-relaxed">
+                                    Lagi deg-degan sebelum presentasi, cemas, atau emosi memuncak? Teknik napas <strong>4-7-8</strong> membantu menenangkan sistem sarafmu secara alami dalam hitungan detik.
+                                </p>
+                                <ul class="text-xs sm:text-sm text-sage-700 space-y-1.5">
+                                    <li>• <strong>4 Detik:</strong> Tarik napas perlahan lewat hidung</li>
+                                    <li>• <strong>7 Detik:</strong> Tahan napas dengan rileks</li>
+                                    <li>• <strong>8 Detik:</strong> Hembuskan perlahan lewat mulut</li>
+                                </ul>
+                                <div class="pt-2 flex gap-3">
+                                    <button id="btn-start-breathing" onclick="toggleBreathingExercise()" 
+                                        class="px-6 py-3 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-sm shadow-md transition flex items-center gap-2">
+                                        <i data-lucide="play" class="w-4 h-4"></i>
+                                        <span>Mulai Latihan Napas</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Visual Breathing Circle -->
+                            <div class="lg:col-span-6 flex flex-col items-center justify-center py-6">
+                                <div class="relative w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center">
+                                    <div class="absolute inset-0 rounded-full bg-sage-200/40 animate-pulse"></div>
+                                    <div id="breathing-circle" class="breathing-circle w-36 h-36 sm:w-40 sm:h-40 rounded-full bg-sage-500 flex flex-col items-center justify-center text-white shadow-xl text-center p-4">
+                                        <span id="breathing-phase" class="font-display font-extrabold text-lg sm:text-xl leading-tight">Siap?</span>
+                                        <span id="breathing-timer" class="text-xs opacity-90 mt-1">Tekan Mulai</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Artikel Self-Help Ramah Remaja -->
+                    <section>
+                        <div class="mb-5">
+                            <h3 class="font-display font-extrabold text-xl text-sage-900">Bacaan Ringan & Tips Self-Help</h3>
+                            <p class="text-sm text-sage-600">Panduan praktis buat nemenin hari-harimu di sekolah</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            ${ARTICLES_DATA.map(art => `
+                                <div onclick="openArticleModal('${art.id}')" 
+                                    class="cursor-pointer bg-white rounded-3xl p-6 border border-sage-200 hover:border-sage-400 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+                                    <div>
+                                        <div class="flex items-center justify-between gap-2 mb-3">
+                                            <span class="px-3 py-1 rounded-full text-xs font-bold ${art.badgeColor}">${art.category}</span>
+                                            <span class="text-xs text-sage-500 font-medium">${art.readTime}</span>
+                                        </div>
+                                        <h4 class="font-display font-extrabold text-lg text-sage-900 mb-2 leading-snug">${art.title}</h4>
+                                        <p class="text-sm text-sage-600 leading-relaxed mb-4">${art.summary}</p>
+                                    </div>
+                                    <span class="inline-flex items-center gap-1.5 text-xs font-bold text-sage-700">
+                                        Baca Selengkapnya <i data-lucide="book-open" class="w-4 h-4"></i>
+                                    </span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </section>
+                </div>
+            `;
+        }
+
+        function toggleBreathingExercise() {
+            if (isBreathing) {
+                stopBreathingExercise();
+            } else {
+                startBreathingExercise();
+            }
+        }
+
+        function startBreathingExercise() {
+            isBreathing = true;
+            const btn = document.getElementById('btn-start-breathing');
+            if (btn) {
+                btn.innerHTML = `<i data-lucide="square" class="w-4 h-4"></i><span>Hentikan Latihan</span>`;
+                btn.classList.replace('bg-sage-600', 'bg-rose-600');
+                btn.classList.replace('hover:bg-sage-700', 'hover:bg-rose-700');
+                lucide.createIcons();
+            }
+
+            const circle = document.getElementById('breathing-circle');
+            const phaseEl = document.getElementById('breathing-phase');
+            const timerEl = document.getElementById('breathing-timer');
+
+            let step = 0; // 0: Inhale (4s), 1: Hold (7s), 2: Exhale (8s)
+            let counter = 4;
+
+            function runStep() {
+                if (!isBreathing || !circle) return;
+                if (step === 0) {
+                    circle.className = 'breathing-circle breathe-in w-36 h-36 sm:w-40 sm:h-40 rounded-full flex flex-col items-center justify-center text-white shadow-xl text-center p-4';
+                    phaseEl.textContent = 'Tarik Napas';
+                    timerEl.textContent = `${counter} detik...`;
+                } else if (step === 1) {
+                    circle.className = 'breathing-circle breathe-hold w-36 h-36 sm:w-40 sm:h-40 rounded-full flex flex-col items-center justify-center text-white shadow-xl text-center p-4';
+                    phaseEl.textContent = 'Tahan';
+                    timerEl.textContent = `${counter} detik...`;
+                } else {
+                    circle.className = 'breathing-circle breathe-out w-36 h-36 sm:w-40 sm:h-40 rounded-full flex flex-col items-center justify-center text-white shadow-xl text-center p-4';
+                    phaseEl.textContent = 'Hembuskan';
+                    timerEl.textContent = `${counter} detik...`;
+                }
+
+                counter--;
+                if (counter < 1) {
+                    step = (step + 1) % 3;
+                    counter = step === 0 ? 4 : (step === 1 ? 7 : 8);
+                }
+            }
+
+            runStep();
+            breathingInterval = setInterval(runStep, 1000);
+        }
+
+        function stopBreathingExercise() {
+            isBreathing = false;
+            if (breathingInterval) clearInterval(breathingInterval);
+            const btn = document.getElementById('btn-start-breathing');
+            const circle = document.getElementById('breathing-circle');
+            const phaseEl = document.getElementById('breathing-phase');
+            const timerEl = document.getElementById('breathing-timer');
+
+            if (btn) {
+                btn.innerHTML = `<i data-lucide="play" class="w-4 h-4"></i><span>Mulai Latihan Napas</span>`;
+                btn.classList.replace('bg-rose-600', 'bg-sage-600');
+                btn.classList.replace('hover:bg-rose-700', 'hover:bg-sage-700');
+                lucide.createIcons();
+            }
+            if (circle) {
+                circle.className = 'breathing-circle w-36 h-36 sm:w-40 sm:h-40 rounded-full bg-sage-500 flex flex-col items-center justify-center text-white shadow-xl text-center p-4';
+                phaseEl.textContent = 'Siap?';
+                timerEl.textContent = 'Tekan Mulai';
+            }
+        }
+
+        function openArticleModal(articleId) {
+            const art = ARTICLES_DATA.find(a => a.id === articleId);
+            if (!art) return;
+            const modal = document.getElementById('article-modal');
+            const content = document.getElementById('article-modal-content');
+
+            content.innerHTML = `
+                <div class="flex items-center justify-between gap-3 mb-4">
+                    <span class="px-3 py-1 rounded-full text-xs font-bold ${art.badgeColor}">${art.category} • ${art.readTime}</span>
+                    <button onclick="closeArticleModal()" class="p-2 rounded-xl text-gray-400 hover:bg-gray-100 hover:text-gray-700">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                <h3 class="font-display font-extrabold text-xl sm:text-2xl text-sage-900 mb-4 leading-snug">${art.title}</h3>
+                <div class="text-sm sm:text-base text-gray-700 leading-relaxed">
+                    ${art.content}
+                </div>
+                <div class="mt-6 pt-4 border-t border-gray-100 flex justify-end">
+                    <button onclick="closeArticleModal()" class="px-5 py-2.5 rounded-2xl bg-sage-600 text-white font-bold text-sm hover:bg-sage-700">
+                        Tutup Bacaan
+                    </button>
+                </div>
+            `;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeArticleModal() {
+            const modal = document.getElementById('article-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // ==========================================
+        // 10. MODAL LAPOR AMAN / SOS & UTILITAS
+        // ==========================================
+        function openSosModal() {
+            const modal = document.getElementById('sos-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSosModal() {
+            const modal = document.getElementById('sos-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function submitSosReport(e) {
+            e.preventDefault();
+            const type = document.getElementById('sos-type').value;
+            const desc = document.getElementById('sos-desc').value.trim();
+            const isAnon = document.getElementById('sos-anon').checked;
+
+            const randomAvatar = ANONYMOUS_AVATARS[Math.floor(Math.random() * ANONYMOUS_AVATARS.length)];
+            const newId = 'sos-' + Date.now();
+
+            appState.threads.unshift({
+                id: newId,
+                studentName: isAnon ? `${randomAvatar.name} (SOS)` : appState.currentStudent.name,
+                realName: appState.currentStudent.name,
+                studentClass: appState.currentStudent.className,
+                isAnonymous: isAnon,
+                avatar: { name: 'Pelapor Aman', emoji: '🚨', color: 'bg-rose-100 text-rose-700' },
+                category: 'Bullying / Perundungan',
+                urgency: 'Mendesak',
+                subject: `[LAPOR AMAN] ${type}`,
+                status: 'Menunggu Balasan',
+                createdAt: 'Baru saja (Darurat)',
+                messages: [
+                    {
+                        sender: 'student',
+                        senderLabel: isAnon ? 'Pelapor Rahasia (SOS)' : `${appState.currentStudent.name} (${appState.currentStudent.className})`,
+                        text: desc,
+                        time: getCurrentTimeStr()
+                    }
+                ]
+            });
+
+            selectedThreadId = newId;
+            saveState();
+            closeSosModal();
+            document.getElementById('sos-desc').value = '';
+            renderApp();
+            showToast('Laporan Prioritas terkirim! Guru BK segera menindaklanjuti dengan kerahasiaan penuh.', 'success');
+        }
+
+        function copyText(text) {
+            const tempInput = document.createElement('input');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast(`Nomor "${text}" berhasil disalin!`, 'info');
+        }
+
+        function getCurrentTimeStr() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const mins = String(now.getMinutes()).padStart(2, '0');
+            return `Hari ini, ${hours}:${mins}`;
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const styles = {
+                success: 'bg-sage-800 text-white border-sage-700',
+                info: 'bg-white text-sage-900 border-sage-200',
+                error: 'bg-rose-600 text-white border-rose-700'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-2xl border shadow-xl text-xs sm:text-sm font-semibold transform transition-all duration-300 translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+            toast.innerHTML = `
+                <span class="text-base">${type === 'success' ? '🌿' : '💬'}</span>
+                <span class="flex-1">${message}</span>
+            `;
+
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // Inisialisasi saat halaman dimuat
+        window.addEventListener('DOMContentLoaded', () => {
+            renderApp();
+        });
+    </script>
+</body>
+</html>
